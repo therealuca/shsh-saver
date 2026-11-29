@@ -1,0 +1,470 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Luca’s SHSH Saver" Width="880" Height="665" MinWidth="620" MinHeight="510"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="{DynamicResource WindowFill}" TextElement.Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="30" ResizeBorderThickness="5" CornerRadius="0" GlassFrameThickness="0"/>
+  </shell:WindowChrome.WindowChrome>
+  <Window.Resources>
+    <CornerRadius x:Key="CardRadius">10</CornerRadius>
+    <CornerRadius x:Key="ControlRadius">16</CornerRadius>
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="19"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="Muted" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
+      <Setter Property="Padding" Value="15"/>
+    </Style>
+    <Style x:Key="Tile" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Detail}"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
+      <Setter Property="Padding" Value="9,7"/>
+    </Style>
+    <Style x:Key="MetricValue" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontSize" Value="27"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,3,0,2"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Background" Value="{DynamicResource ButtonFill}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="12,5"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlRadius}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".75"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".48"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Style.Triggers>
+        <Trigger Property="Tag" Value="active">
+          <Setter Property="Background" Value="{DynamicResource PrimaryFill}"/>
+          <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{DynamicResource PrimaryFill}"/>
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="LogoButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Caption" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{DynamicResource CaptionButton}"/>
+      <Setter Property="Foreground" Value="{DynamicResource CaptionInk}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Padding" Value="3,0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Width" Value="31"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="CaptionFace" CornerRadius="{DynamicResource CaptionRadius}" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource CaptionOutline}" BorderThickness="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CaptionFace" Property="BorderBrush" Value="{DynamicResource CaptionInk}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CaptionFace" Property="BorderBrush" Value="{DynamicResource CaptionInk}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="CaptionFace" Property="Opacity" Value=".7"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="OneCaption" TargetType="Button" BasedOn="{StaticResource Caption}">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="HoverFace" Background="Transparent" CornerRadius="7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HoverFace" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HoverFace" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="HoverFace" Property="Opacity" Value=".75"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MaterialCaption" TargetType="Button" BasedOn="{StaticResource Caption}">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="MaterialFace" Background="{TemplateBinding Background}" CornerRadius="11" BorderBrush="Transparent" BorderThickness="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Tag" Value="square"><Setter TargetName="MaterialFace" Property="CornerRadius" Value="6"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="MaterialFace" Property="Opacity" Value=".84"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="MaterialFace" Property="BorderBrush" Value="{DynamicResource CaptionGlyph}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="MaterialFace" Property="Opacity" Value=".68"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Background" Value="{DynamicResource ControlFill}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="MaxDropDownHeight" Value="300"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"/>
+              <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="13,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" IsHitTestVisible="False"
+                    Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource Ink}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+              <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True">
+                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="{DynamicResource CardRadius}"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Field" Property="Opacity" Value=".52"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Highlight}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Highlight}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="30"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Border x:Name="CaptionBar" Background="{DynamicResource CaptionFill}">
+      <DockPanel LastChildFill="True" Margin="10,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,4">
+          <Button x:Name="Minimize" Style="{StaticResource Caption}" Content="−" AutomationProperties.Name="Minimize"/>
+          <Button x:Name="Maximize" Style="{StaticResource Caption}" Content="□" AutomationProperties.Name="Maximize or restore"/>
+          <Button x:Name="CloseWindow" Style="{StaticResource Caption}" Content="×" Background="{DynamicResource CloseFill}" Foreground="{DynamicResource CloseInk}" AutomationProperties.Name="Close"/>
+        </StackPanel>
+        <Button x:Name="CaptionLogoButton" Style="{StaticResource LogoButton}" Width="19" Height="19" Margin="0,0,6,0"
+                shell:WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="App logo">
+          <Image x:Name="CaptionLogo" Width="17" Height="17"/>
+        </Button>
+        <TextBlock VerticalAlignment="Center" Text="Luca’s SHSH Saver" Foreground="{DynamicResource CaptionInk}"/>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4" Margin="18,8,18,8" Background="{DynamicResource Navigation}">
+      <DockPanel>
+        <TextBlock x:Name="UsbStatus" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,8,0" Text="Checking USB…"/>
+        <WrapPanel x:Name="MainNavigation" Orientation="Horizontal">
+          <Button x:Name="DashboardNav" Style="{StaticResource Nav}" Padding="10,5" MinWidth="108" Content="▦   Dashboard" Tag="active"/>
+          <Button x:Name="SaverNav" Style="{StaticResource Nav}" Padding="10,5" MinWidth="108" Content="▣   SHSH Saver"/>
+          <Button x:Name="HistoryNav" Style="{StaticResource Nav}" Padding="10,5" MinWidth="108" Content="▤   Saved Blobs"/>
+          <Button x:Name="ExtrasNav" Style="{StaticResource Nav}" Padding="10,5" MinWidth="76" Content="Extra's"/>
+          <Button x:Name="SettingsNav" Style="{StaticResource Nav}" Padding="10,5" MinWidth="93" Content="⚙   Settings"/>
+        </WrapPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="2" Margin="18,0,18,10" Height="100" Background="{DynamicResource HeroFill}" ClipToBounds="True">
+      <Grid>
+        <Border x:Name="HeroShade">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#aa070c2b" Offset="0"/><GradientStop Color="#44070c2b" Offset=".55"/><GradientStop Color="#00070c2b" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <Canvas x:Name="HeroDecoration" Width="215" HorizontalAlignment="Right" Visibility="Collapsed" IsHitTestVisible="False">
+          <Ellipse Canvas.Left="7" Canvas.Top="14" Width="58" Height="58" Fill="#ff929d"/>
+          <Rectangle Canvas.Left="2" Canvas.Top="85" Width="87" Height="25" RadiusX="12" RadiusY="12" Fill="#c4a2fb"/>
+          <Rectangle Canvas.Left="61" Canvas.Top="37" Width="59" Height="56" RadiusX="21" RadiusY="21" Fill="#e6a5e6"/>
+          <Rectangle Canvas.Left="90" Canvas.Top="12" Width="112" Height="77" RadiusX="39" RadiusY="39" Fill="{DynamicResource Accent}"/>
+        </Canvas>
+        <DockPanel Margin="24,0" LastChildFill="True">
+        <Button x:Name="HeroLogoButton" Style="{StaticResource LogoButton}" DockPanel.Dock="Right" Width="64" Height="64"
+                Margin="12,0,0,0" AutomationProperties.Name="App logo">
+          <Image x:Name="HeroLogo" Width="64" Height="64"/>
+        </Button>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Luca’s SHSH Saver" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource HeroInk}"/>
+          <TextBlock Text="USB device info and Apple signing tickets." Foreground="{DynamicResource HeroInk}"/>
+        </StackPanel>
+        </DockPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="3" Margin="18,0,18,12">
+      <ScrollViewer x:Name="DashboardPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,8">
+                <Button x:Name="DashboardRefresh" DockPanel.Dock="Right" Content="↻   Refresh USB"/>
+                <TextBlock Text="Device Dashboard" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center"/>
+              </DockPanel>
+              <ComboBox x:Name="DashboardDevices" AutomationProperties.Name="Dashboard device"/>
+              <TextBlock x:Name="DashboardModel" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,2" TextTrimming="CharacterEllipsis" Text="Waiting for a device"/>
+              <TextBlock x:Name="DashboardIdentity" Style="{StaticResource Muted}" Text="Connect an unlocked Apple device by USB and tap Trust if prompted."/>
+              <TextBlock x:Name="DashboardIdentifiers" Style="{StaticResource Muted}" Margin="0,2,0,0" Visibility="Collapsed"/>
+              <TextBlock x:Name="BootModeReadout" Style="{StaticResource Muted}" Margin="0,8,0,0"
+                         Text="Recovery / DFU · Checking USB…" AutomationProperties.Name="Recovery and DFU mode reader"/>
+            </StackPanel>
+          </Border>
+          <UniformGrid Columns="2" Margin="-4,4,-4,0">
+            <Border Style="{StaticResource Card}" Margin="4" Padding="12,9">
+              <StackPanel>
+                <TextBlock Text="Battery charge" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ChargeValue" Text="—" Style="{StaticResource MetricValue}"/>
+                <TextBlock x:Name="ChargeDetail" Style="{StaticResource Muted}" Text="Waiting for a device"/>
+                <ProgressBar x:Name="ChargeMeter" Height="5" Margin="0,8,0,2" Maximum="100"
+                             Foreground="{DynamicResource Accent}" AutomationProperties.Name="Battery charge level" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="4" Padding="12,9">
+              <StackPanel>
+                <TextBlock Text="Battery health" FontWeight="SemiBold"/>
+                <TextBlock x:Name="HealthValue" Text="—" Style="{StaticResource MetricValue}"/>
+                <TextBlock x:Name="HealthDetail" Style="{StaticResource Muted}" Text="Waiting for a device"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="4" Padding="12,9">
+              <StackPanel>
+                <TextBlock Text="Cycle count" FontWeight="SemiBold"/>
+                <TextBlock x:Name="CycleValue" Text="—" Style="{StaticResource MetricValue}"/>
+                <TextBlock x:Name="CycleDetail" Style="{StaticResource Muted}" Text="Waiting for a device"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="4" Padding="12,9">
+              <StackPanel>
+                <TextBlock Text="Free storage" FontWeight="SemiBold"/>
+                <TextBlock x:Name="StorageValue" Text="—" Style="{StaticResource MetricValue}"/>
+                <TextBlock x:Name="StorageDetail" Style="{StaticResource Muted}" Text="Waiting for a device"/>
+                <ProgressBar x:Name="StorageMeter" Height="5" Margin="0,8,0,2" Maximum="100"
+                             Foreground="{DynamicResource Accent}" AutomationProperties.Name="Free share of device data storage" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+          <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+            <StackPanel>
+              <TextBlock Text="Virtual Buttons" Style="{StaticResource Heading}"/>
+              <TextBlock Text="Sleep can disconnect USB. Use AssistiveTouch on the device for Home and Volume." Style="{StaticResource Muted}"/>
+              <WrapPanel Margin="0,8,0,0">
+                <Button x:Name="SleepDevice" Content="Sleep device" IsEnabled="False" Margin="0,0,8,4"/>
+                <Button x:Name="AssistiveTouchGuide" Content="Home and Volume guide" Margin="0,0,0,4"/>
+              </WrapPanel>
+              <TextBlock x:Name="VirtualButtonsStatus" Style="{StaticResource Muted}" Margin="0,3,0,0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <DockPanel x:Name="SaverPage" LastChildFill="True" Visibility="Collapsed">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="12,8" Margin="0,8,0,0">
+          <DockPanel LastChildFill="True">
+            <ProgressBar x:Name="Progress" DockPanel.Dock="Bottom" Height="5" Margin="0,6,0,0" Visibility="Collapsed" Maximum="100" Foreground="{DynamicResource Accent}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+              <Button x:Name="OpenFolder" Content="Open folder" Margin="0,0,8,0" Visibility="Collapsed"/>
+              <Button x:Name="CancelDownload" Content="Cancel download" Margin="0,0,8,0" Visibility="Collapsed"/>
+              <Button x:Name="Save" Style="{StaticResource Primary}" Content="↓   Save SHSH blob"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+        <ScrollViewer x:Name="SaverScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Grid x:Name="Cards">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="RightColumn" Width="*"/></Grid.ColumnDefinitions>
+            <Border x:Name="DeviceCard" Grid.RowSpan="2" Style="{StaticResource Card}" Margin="0,0,5,0">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <Button x:Name="Refresh" DockPanel.Dock="Right" Content="↻   Refresh USB"/>
+                  <TextBlock Text="Connected device" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ComboBox x:Name="Devices" AutomationProperties.Name="Connected device"/>
+                <TextBlock x:Name="Model" Margin="0,12,0,2" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock x:Name="InstalledBuild" Style="{StaticResource Muted}"/>
+                <UniformGrid x:Name="Identifiers" Columns="2" Margin="-4,8,-4,-4" Visibility="Collapsed">
+                  <Border Style="{StaticResource Tile}" Margin="4"><StackPanel>
+                    <TextBlock Text="Serial number" Style="{StaticResource Muted}"/>
+                    <TextBlock x:Name="Serial" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  </StackPanel></Border>
+                  <Border Style="{StaticResource Tile}" Margin="4"><StackPanel>
+                    <TextBlock Text="IMEI" Style="{StaticResource Muted}"/>
+                    <TextBlock x:Name="Imei" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  </StackPanel></Border>
+                  <Border Style="{StaticResource Tile}" Margin="4"><StackPanel>
+                    <TextBlock Text="iCloud status (Find My)" Style="{StaticResource Muted}"/>
+                    <TextBlock x:Name="FindMy" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  </StackPanel></Border>
+                  <Border Style="{StaticResource Tile}" Margin="4"><StackPanel>
+                    <TextBlock Text="Battery health" Style="{StaticResource Muted}"/>
+                    <TextBlock x:Name="Battery" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  </StackPanel></Border>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+            <Border x:Name="FirmwareCard" Grid.Column="1" Style="{StaticResource Card}" Margin="5,0,0,8">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <Button x:Name="ChooseIpsw" DockPanel.Dock="Right" Content="▤   Choose IPSW…"/>
+                  <TextBlock Text="Firmware" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock x:Name="InstalledSigning" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+                <ComboBox x:Name="Firmware" AutomationProperties.Name="Firmware build"/>
+                <TextBlock x:Name="Signing" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border x:Name="ExportCard" Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="5,0,0,0">
+              <StackPanel>
+                <TextBlock Text="Export" Style="{StaticResource Heading}"/>
+                <TextBlock Text="Save format" FontWeight="SemiBold"/>
+                <ComboBox x:Name="Format" Width="105" HorizontalAlignment="Left" Margin="0,4,0,3" SelectedIndex="0" AutomationProperties.Name="Save format">
+                  <ComboBoxItem Content="SHSH"/><ComboBoxItem Content="SHSH2"/>
+                </ComboBox>
+                <TextBlock x:Name="FormatHelp" Style="{StaticResource Muted}"/>
+                <TextBlock Text="Save folder" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                <DockPanel>
+                  <Button x:Name="ChangeFolder" DockPanel.Dock="Right" Content="Change…" Margin="8,0,0,0"/>
+                  <Border Background="{DynamicResource ControlFill}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="12,0">
+                    <TextBlock x:Name="Destination" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  </Border>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+      </DockPanel>
+      <Border x:Name="HistoryPage" Style="{StaticResource Card}" Visibility="Collapsed">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button x:Name="OpenBlob" DockPanel.Dock="Right" Content="Show in Explorer" IsEnabled="False"/>
+            <TextBlock Text="Saved Blobs" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center"/>
+          </DockPanel>
+          <TextBlock x:Name="HistoryStatus" Style="{StaticResource Muted}" DockPanel.Dock="Bottom" Margin="0,8,0,0"/>
+          <DataGrid x:Name="BlobList" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                    AlternationCount="2" AlternatingRowBackground="{DynamicResource Detail}" Background="{DynamicResource Surface}"
+                    RowBackground="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Outline}"
+                    GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Outline}" HeadersVisibility="Column">
+            <DataGrid.ColumnHeaderStyle>
+              <Style TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="{DynamicResource Detail}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                <Setter Property="Padding" Value="7"/>
+              </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Device" Binding="{Binding Device}" Width="1.2*"/>
+              <DataGridTextColumn Header="Build" Binding="{Binding Build}" Width=".65*"/>
+              <DataGridTextColumn Header="Format" Binding="{Binding FileFormat}" Width=".55*"/>
+              <DataGridTextColumn Header="Saved" Binding="{Binding Saved, StringFormat=g}" Width="1*"/>
+              <DataGridTextColumn Header="File" Binding="{Binding Name}" Width="1.6*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </Border>
+      <ScrollViewer x:Name="ExtrasPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="Automatic iOS updates" Style="{StaticResource Heading}"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,8"
+                       Text="Change this setting directly on your iPhone or iPad."/>
+            <TextBlock Text="Settings → General → Software Update → Automatic Updates" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,5,0,12"
+                       Text="Turn off automatic installation and downloads if those options are available. You can still update manually."/>
+            <WrapPanel>
+              <Button x:Name="SendProfile" Style="{StaticResource Primary}" Content="Send profile over USB" Margin="0,0,8,4" IsEnabled="False"/>
+              <Button x:Name="UpdateHelp" Content="Open Apple’s update instructions" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <TextBlock x:Name="ProfileStatus" Style="{StaticResource Muted}" Margin="0,8,0,0"
+                       Text="This sends noota-26.mobileconfig to the iPhone or iPad selected on the Dashboard. Review any approval prompt on that device."/>
+            <TextBlock x:Name="ProfileTarget" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            <TextBlock x:Name="ExtrasStatus" Style="{StaticResource Muted}" Margin="0,8,0,0" Visibility="Collapsed"/>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+      <ScrollViewer x:Name="SettingsPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="Appearance" Style="{StaticResource Heading}"/>
+            <TextBlock Text="Follow Windows uses your PC’s app color setting." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+            <UniformGrid x:Name="ThemeChoices" Columns="2"/>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>
